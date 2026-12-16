@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Pintar &amp; Riwayat</title>
+  <style>
+    /* ==========================================================================
+       VARIABEL TEMA & RESET DASAR
+       ========================================================================== */
+    :root {
+      --bg-app: #090d16;
+      --bg-panel: #111827;
+      --bg-card: #182235;s
+      --bg-display: #070b12;
+      --bg-btn: #1e293b;
+      --bg-btn-hover: #29374e;
+      --bg-btn-active: #334460;
+      --bg-btn-op: #162a3a;
+      --bg-btn-op-hover: #1e3a50;
+      --bg-btn-util: #172033;
+      --bg-btn-danger: rgba(244, 63, 94, 0.14);
+      --bg-btn-danger-hover: rgba(244, 63, 94, 0.25);
+
+      --accent-emerald: #10b981;
+      --accent-emerald-hover: #059669;
+      --accent-cyan: #06b6d4;
+      --accent-gradient: linear-gradient(135deg, #10b981 0%, #06b6d4 100%);
+      --accent-glow: rgba(16, 185, 129, 0.25);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --text-danger: #fb7185;
+      --text-cyan: #22d3ee;
+      --text-emerald: #34d399;
+
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.25);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-panel: 0 20px 45px -15px rgba(0, 0, 0, 0.65);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+      background-color: var(--bg-app);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(16, 185, 129, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 85%, rgba(6, 182, 212, 0.08) 0%, transparent 40%);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    /* ==========================================================================
+       LAYOUT UTAMA & HEADER
+       ========================================================================== */
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 28px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 4px 4px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--accent-gradient);
+      display: grid;
+      place-items: center;
+      color: #041311;
+      font-weight: 800;
+      font-size: 1.2rem;
+      box-shadow: 0 8px 20px var(--accent-glow);
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-title p {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .keyboard-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .kbd-pill {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      background: var(--bg-btn);
+      color: var(--text-cyan);
+      padding: 2px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* ==========================================================================
+       GRID RESPONSIF (KALKULATOR KIRI, RIWAYAT KANAN)
+       ========================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    @media (min-width: 880px) {
+      .workspace-grid {
+        grid-template-columns: minmax(360px, 430px) 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-panel);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ==========================================================================
+       LAYAR TAMPILAN KALKULATOR (DISPLAY)
+       ========================================================================== */
+    .display-box {
+      background: var(--bg-display);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 126px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .display-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .display-tag {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .btn-copy-main {
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--text-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.25);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-copy-main:hover {
+      background: rgba(6, 182, 212, 0.22);
+    }
+
+    .expression-line {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      text-align: right;
+      min-height: 1.4em;
+      word-break: break-all;
+      overflow-wrap: anywhere;
+    }
+
+    .result-line {
+      font-family: var(--font-mono);
+      font-size: clamp(1.85rem, 4vw, 2.45rem);
+      font-weight: 700;
+      color: var(--text-primary);
+      text-align: right;
+      letter-spacing: -0.02em;
+      margin-top: 4px;
+      word-break: break-all;
+      line-height: 1.2;
+    }
+
+    .result-line.is-error {
+      color: var(--text-danger);
+      font-size: 1.4rem;
+    }
+
+    /* ==========================================================================
+       TOMBOL KEYPAD KALKULATOR
+       ========================================================================== */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      flex: 1;
+    }
+
+    .key-btn {
+      appearance: none;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-btn);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 1.12rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      min-height: 52px;
+      padding: 10px 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.08s ease, background-color 0.15s ease, border-color 0.15s ease;
+      user-select: none;
+    }
+
+    .key-btn:hover {
+      background: var(--bg-btn-hover);
+      border-color: var(--border-strong);
+    }
+
+    .key-btn:active,
+    .key-btn.is-pressed {
+      transform: scale(0.96);
+      background: var(--bg-btn-active);
+    }
+
+    .key-util {
+      background: var(--bg-btn-util);
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+    }
+
+    .key-op {
+      background: var(--bg-btn-op);
+      color: var(--text-cyan);
+      font-size: 1.2rem;
+      border-color: rgba(6, 182, 212, 0.2);
+    }
+
+    .key-op:hover {
+      background: var(--bg-btn-op-hover);
+    }
+
+    .key-danger {
+      background: var(--bg-btn-danger);
+      color: var(--text-danger);
+      border-color: rgba(244, 63, 94, 0.25);
+      font-size: 0.98rem;
+    }
+
+    .key-danger:hover {
+      background: var(--bg-btn-danger-hover);
+    }
+
+    .key-equals {
+      background: var(--accent-gradient);
+      color: #031511;
+      font-weight: 800;
+      font-size: 1.35rem;
+      border: none;
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+
+    .key-equals:hover {
+      filter: brightness(1.07);
+    }
+
+    /* ==========================================================================
+       PANEL RIWAYAT TERSIMPAN (LOCALSTORAGE)
+       ========================================================================== */
+    .history-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+    }
+
+    .history-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .history-title-group h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .badge-count {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--text-emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    .btn-clear-all {
+      background: var(--bg-btn-danger);
+      color: var(--text-danger);
+      border: 1px solid rgba(244, 63, 94, 0.25);
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-clear-all:hover:not(:disabled) {
+      background: var(--bg-btn-danger-hover);
+    }
+
+    .btn-clear-all:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 495px;
+      overflow-y: auto;
+      padding-right: 4px;
+      flex: 1;
+    }
+
+    /* Custom Scrollbar Halus */
+    .history-list::-webkit-scrollbar {
+      width: 6px;
+    }
+    .history-list::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .history-list::-webkit-scrollbar-thumb {
+      background: var(--bg-btn);
+      border-radius: 999px;
+    }
+
+    .history-empty {
+      flex: 1;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--text-muted);
+      padding: 24px;
+      border: 1px dashed var(--border-subtle);
+      border-radius: var(--radius-md);
+    }
+
+    .history-empty-icon {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      opacity: 0.7;
+    }
+
+    .history-empty p {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .history-empty span {
+      font-size: 0.78rem;
+    }
+
+    /* Item Kartu Riwayat */
+    .history-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .history-item:hover {
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .history-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-label-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--text-cyan);
+      border: 1px solid rgba(6, 182, 212, 0.22);
+      cursor: pointer;
+    }
+
+    .history-label-badge.is-empty {
+      background: rgba(148, 163, 184, 0.08);
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+    }
+
+    .history-time {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .history-calc-clickable {
+      cursor: pointer;
+      padding: 4px 0;
+      border-radius: 8px;
+    }
+
+    .history-calc-clickable:hover .history-res {
+      color: var(--text-emerald);
+    }
+
+    .history-expr {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .history-res {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      transition: color 0.15s ease;
+      word-break: break-all;
+    }
+
+    .history-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 6px;
+      border-top: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .history-hint-load {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .history-btn-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      background: var(--bg-btn);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mini-btn:hover {
+      color: var(--text-primary);
+      background: var(--bg-btn-hover);
+    }
+
+    .mini-btn-del:hover {
+      color: var(--text-danger);
+      border-color: rgba(244, 63, 94, 0.35);
+      background: var(--bg-btn-danger);
+    }
+
+    /* Input Inline Edit Label */
+    .label-edit-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .label-input {
+      flex: 1;
+      background: var(--bg-display);
+      border: 1px solid var(--accent-cyan);
+      color: var(--text-primary);
+      font-size: 0.8rem;
+      padding: 5px 9px;
+      border-radius: 7px;
+      outline: none;
+    }
+
+    .label-save-btn {
+      background: var(--accent-emerald);
+      color: #031511;
+      border: none;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* ==========================================================================
+       FOOTER STATUS PENYIMPANAN & TOAST NOTIFICATION
+       ========================================================================== */
+    .app-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .storage-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      color: var(--text-emerald);
+    }
+
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent-emerald);
+      box-shadow: 0 0 10px var(--accent-emerald);
+    }
+
+    .status-dot.is-offline {
+      background: var(--text-danger);
+      box-shadow: 0 0 10px var(--text-danger);
+    }
+
+    /* Toast Notifikasi (Pengganti alert) */
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #1e293b;
+      color: var(--text-primary);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 1000;
+    }
+
+    .toast-container.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Konfirmasi Inline Hapus Semua (Tanpa confirm() bawaan browser) */
+    .confirm-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.3);
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+    }
+
+    .confirm-bar.show {
+      display: flex;
+    }
+
+    .confirm-bar-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    @media (max-width: 480px) {
+      .keyboard-hint {
+        display: none;
+      }
+      .key-btn {
+        min-height: 48px;
+        font-size: 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header Aplikasi -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">∑</div>
+        <div class="brand-title">
+          <h1>Kalkulator Pintar &amp; Riwayat</h1>
+          <p>Hitung cepat, beri catatan, dan simpan otomatis di browser</p>
+        </div>
+      </div>
+      <div class="keyboard-hint" title="Gunakan keyboard fisik untuk mengetik angka &amp; operator">
+        <span>Pintasan Keyboard:</span>
+        <span class="kbd-pill">0-9</span>
+        <span class="kbd-pill">+ - * /</span>
+        <span class="kbd-pill">Enter</span>
+        <span class="kbd-pill">Esc</span>
+      </div>
+    </header>
+
+    <!-- Konten Utama: Kalkulator (Kiri) & Riwayat (Kanan) -->
+    <main class="workspace-grid">
+      <!-- PANEL KALKULATOR -->
+      <section class="panel" aria-label="Panel Kalkulator">
+        <div class="display-box">
+          <div class="display-top-bar">
+            <span class="display-tag" id="modeTag">Siap Menghitung</span>
+            <button type="button" class="btn-copy-main" id="btnCopyMain" title="Salin hasil ke clipboard">
+              Salin Hasil
+            </button>
+          </div>
+          <div class="expression-line" id="expressionDisplay" aria-live="polite"></div>
+          <div class="result-line" id="resultDisplay" aria-live="polite">0</div>
+        </div>
+
+        <div class="keypad-grid" id="keypad">
+          <!-- Baris 1: Utilitas Ilmiah & Hapus -->
+          <button type="button" class="key-btn key-util" data-action="square" title="Kuadrat (x²)">x²</button>
+          <button type="button" class="key-btn key-util" data-action="sqrt" title="Akar Kuadrat (√)">√</button>
+          <button type="button" class="key-btn key-util" data-action="percent" title="Persen (%)">%</button>
+          <button type="button" class="key-btn key-danger" data-action="ac" title="Hapus Semua (Esc)">AC</button>
+
+          <!-- Baris 2: Kurung, Clear Entry, Backspace, Bagi -->
+          <button type="button" class="key-btn key-util" data-action="paren" title="Tanda Kurung ( )">( )</button>
+          <button type="button" class="key-btn key-util" data-action="ce" title="Hapus Entri Saat Ini">CE</button>
+          <button type="button" class="key-btn key-util" data-action="backspace" title="Hapus 1 Karakter (Backspace)">⌫</button>
+          <button type="button" class="key-btn key-op" data-value="÷" title="Bagi (/)">÷</button>
+
+          <!-- Baris 3: Angka 7-9 & Kali -->
+          <button type="button" class="key-btn" data-value="7">7</button>
+          <button type="button" class="key-btn" data-value="8">8</button>
+          <button type="button" class="key-btn" data-value="9">9</button>
+          <button type="button" class="key-btn key-op" data-value="×" title="Kali (*)">×</button>
+
+          <!-- Baris 4: Angka 4-6 & Kurang -->
+          <button type="button" class="key-btn" data-value="4">4</button>
+          <button type="button" class="key-btn" data-value="5">5</button>
+          <button type="button" class="key-btn" data-value="6">6</button>
+          <button type="button" class="key-btn key-op" data-value="-" title="Kurang (-)">−</button>
+
+          <!-- Baris 5: Angka 1-3 & Tambah -->
+          <button type="button" class="key-btn" data-value="1">1</button>
+          <button type="button" class="key-btn" data-value="2">2</button>
+          <button type="button" class="key-btn" data-value="3">3</button>
+          <button type="button" class="key-btn key-op" data-value="+" title="Tambah (+)">+</button>
+
+          <!-- Baris 6: Plus/Minus, 0, Koma Desimal, Sama Dengan -->
+          <button type="button" class="key-btn key-util" data-action="toggle-sign" title="Ubah Tanda Positif/Negatif (±)">±</button>
+          <button type="button" class="key-btn" data-value="0">0</button>
+          <button type="button" class="key-btn" data-value="." title="Titik Desimal">.</button>
+          <button type="button" class="key-btn key-equals" data-action="equals" title="Hitung Hasil (Enter)">=</button>
+        </div>
+      </section>
+
+      <!-- PANEL RIWAYAT TERSIMPAN -->
+      <section class="panel" aria-label="Panel Riwayat Tersimpan">
+        <div class="history-header">
+          <div class="history-title-group">
+            <h2>Riwayat Tersimpan</h2>
+            <span class="badge-count" id="historyCountBadge">0 tersimpan</span>
+          </div>
+          <button type="button" class="btn-clear-all" id="btnClearAll" disabled>
+            Hapus Semua Riwayat
+          </button>
+        </div>
+
+        <!-- Konfirmasi Hapus Semua (Pengganti dialog confirm bawaan) -->
+        <div class="confirm-bar" id="confirmClearBar" role="alert">
+          <span>Yakin ingin menghapus seluruh riwayat hitungan?</span>
+          <div class="confirm-bar-actions">
+            <button type="button" class="mini-btn mini-btn-del" id="btnConfirmYes">Ya, Hapus</button>
+            <button type="button" class="mini-btn" id="btnConfirmNo">Batal</button>
+          </div>
+        </div>
+
+        <!-- Daftar Kartu Riwayat -->
+        <div class="history-list" id="historyList"></div>
+      </section>
+    </main>
+
+    <!-- Footer Status Penyimpanan -->
+    <footer class="app-footer">
+      <div class="storage-status" id="storageStatus">
+        <span class="status-dot" id="storageDot"></span>
+        <span id="storageText">Status Penyimpanan: localStorage Aktif (Offline-Ready)</span>
+      </div>
+      <span>100% Vanilla HTML/CSS/JS • Data tersimpan lokal di perangkat Anda</span>
+    </footer>
+  </div>
+
+  <!-- Toast Notifikasi Ringan -->
+  <div class="toast-container" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * KALKULATOR PINTAR & RIWAYAT (VANILLA JS + LOCALSTORAGE)
+     * Arsitektur: State-driven UI, Parser Matematika Aman (tanpa eval mentah),
+     * dan Persistensi Otomatis ke localStorage.
+     * ============================================================================
+     */
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'kalkulator_pintar_riwayat_v1';
+      const MAX_HISTORY_ITEMS = 100;
+
+      // State Aplikasi
+      const state = {
+        expression: '',       // Ekspresi matematika berjalan, misal: "15000 × 3 + 5000"
+        displayValue: '0',    // Nilai utama yang tampil besar di layar
+        justEvaluated: false, // Penanda apakah user baru saja menekan '='
+        isError: false,       // Penanda status error (misal bagi nol)
+        history: [],          // Array objek riwayat: { id, expression, result, rawResult, label, timestamp }
+        editingId: null,      // ID item riwayat yang sedang diedit labelnya
+        storageAvailable: true
+      };
+
+      // Referensi Elemen DOM
+      const dom = {
+        expressionDisplay: document.getElementById('expressionDisplay'),
+        resultDisplay: document.getElementById('resultDisplay'),
+        modeTag: document.getElementById('modeTag'),
+        keypad: document.getElementById('keypad'),
+        btnCopyMain: document.getElementById('btnCopyMain'),
+        historyList: document.getElementById('historyList'),
+        historyCountBadge: document.getElementById('historyCountBadge'),
+        btnClearAll: document.getElementById('btnClearAll'),
+        confirmClearBar: document.getElementById('confirmClearBar'),
+        btnConfirmYes: document.getElementById('btnConfirmYes'),
+        btnConfirmNo: document.getElementById('btnConfirmNo'),
+        storageDot: document.getElementById('storageDot'),
+        storageText: document.getElementById('storageText'),
+        toast: document.getElementById('toast')
+      };
+
+      let toastTimer = null;
+
+      /**
+       * Menampilkan notifikasi toast singkat tanpa menggunakan alert()
+       */
+      function showToast(message) {
+        dom.toast.textContent = message;
+        dom.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toast.classList.remove('show');
+        }, 2200);
+      }
+
+      /**
+       * Menyalin teks ke clipboard menggunakan fallback execCommand agar kompatibel
+       * baik di browser standar maupun di dalam iframe preview
+       */
+      function copyTextToClipboard(text, successMsg = 'Hasil disalin ke clipboard!') {
+        const cleanText = String(text).trim();
+        if (!cleanText) return;
+
+        const textArea = document.createElement('textarea');
+        textArea.value = cleanText;
+        textArea.style.position = 'fixed';
+        textArea.style.left = '-9999px';
+        textArea.style.top = '0';
+        document.body.appendChild(textArea);
+        textArea.focus();
+        textArea.select();
+
+        try {
+          const successful = document.execCommand('copy');
+          if (successful) {
+            showToast(successMsg);
+          } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cleanText).then(() => showToast(successMsg));
+          }
+        } catch (err) {
+          showToast('Gagal menyalin teks');
+        } finally {
+          document.body.removeChild(textArea);
+        }
+      }
+
+      /**
+       * Mengecek ketersediaan localStorage dan memuat data tersimpan
+       */
+      function initStorage() {
+        try {
+          const testKey = '__test_ls__';
+          localStorage.setItem(testKey, '1');
+          localStorage.removeItem(testKey);
+          state.storageAvailable = true;
+
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (Array.isArray(parsed)) {
+              state.history = parsed;
+            }
+          }
+        } catch (error) {
+          state.storageAvailable = false;
+          dom.storageDot.classList.add('is-offline');
+          dom.storageText.textContent = 'Status Penyimpanan: Mode Memori Sementara (localStorage Dibatasi)';
+        }
+      }
+
+      /**
+       * Menyimpan array state.history ke localStorage
+       */
+      function persistHistory() {
+        if (!state.storageAvailable) return;
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
+        } catch (e) {
+          showToast('Penyimpanan penuh, menghapus item terlama...');
+          state.history = state.history.slice(0, 30);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state.history));
+          } catch (_) {
+            // Abaikan jika tetap gagal
+          }
+        }
+      }
+
+      /**
+       * Format angka agar mudah dibaca (pemisah ribuan titik, desimal koma/titik rapi)
+       * sambil menjaga presisi floating-point JavaScript
+       */
+      function formatNumberDisplay(num) {
+        if (!Number.isFinite(num)) return 'Tidak Terdefinisi';
+        // Bulatkan presisi mengambang (misal 0.1 + 0.2 = 0.30000000000000004 -> 0.3)
+        const rounded = Math.round((num + Number.EPSILON) * 1e10) / 1e10;
+        const parts = rounded.toString().split('.');
+        parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+        return parts.join(',');
+      }
+
+      /**
+       * Mengubah ekspresi tampil menjadi ekspresi matematika standar JS & mengevaluasinya dengan aman
+       */
+      function evaluateMathExpression(rawExpr) {
+        if (!rawExpr || !rawExpr.trim()) return null;
+
+        // 1. Ubah simbol visual ke operator JavaScript standar
+        let sanitized = rawExpr
+          .replace(/×/g, '*')
+          .replace(/÷/g, '/')
+          .replace(/−/g, '-')
+          .replace(/%/g, '/100');
+
+        // 2. Tangani perkalian implisit seperti "2(3+4)" -> "2*(3+4)" atau "(2)(3)" -> "(2)*(3)"
+        sanitized = sanitized
+          .replace(/(\d)\(/g, '$1*(')
+          .replace(/\)(\d)/g, ')*$1')
+          .replace(/\)\(/g, ')*(');
+
+        // 3. Tutup kurung buka yang belum ditutup otomatis
+        const openParens = (sanitized.match(/\(/g) || []).length;
+        const closeParens = (sanitized.match(/\)/g) || []).length;
+        if (openParens > closeParens) {
+          sanitized += ')'.repeat(openParens - closeParens);
+        }
+
+        // 4. Hapus operator menggantung di akhir ekspresi (misal "5 + ")
+        sanitized = sanitized.replace(/[\+\-\*\/\.]+$/, '');
+        if (!sanitized) return null;
+
+        // 5. Validasi karakter ketat: hanya boleh angka, operator dasar, titik, kurung, dan spasi
+        if (!/^[0-9+\-*/().\s]+$/.test(sanitized)) {
+          throw new Error('Karakter tidak valid');
+        }
+
+        // 6. Evaluasi menggunakan Function terisolasi
+        const result = Function('"use strict"; return (' + sanitized + ')')();
+
+        if (typeof result !== 'number' || Number.isNaN(result) || !Number.isFinite(result)) {
+          throw new Error('Pembagian dengan nol atau hasil tidak valid');
+        }
+
+        return Math.round((result + Number.EPSILON) * 1e10) / 1e10;
+      }
+
+      /**
+       * Memperbarui layar kalkulator sesuai state terbaru
+       */
+      function renderDisplay() {
+        dom.expressionDisplay.textContent = state.expression || '\u00A0';
+        dom.resultDisplay.textContent = state.displayValue;
+        dom.resultDisplay.classList.toggle('is-error', state.isError);
+
+        if (state.isError) {
+          dom.modeTag.textContent = 'Kesalahan Hitung';
+        } else if (state.justEvaluated) {
+          dom.modeTag.textContent = 'Hasil Tersimpan';
+        } else if (state.expression) {
+          dom.modeTag.textContent = 'Mengetik Ekspresi...';
+        } else {
+          dom.modeTag.textContent = 'Siap Menghitung';
+        }
+      }
+
+      /**
+       * Menghitung pratinjau langsung (live preview) saat user sedang mengetik ekspresi
+       */
+      function updateLivePreview() {
+        try {
+          const preview = evaluateMathExpression(state.expression);
+          if (preview !== null) {
+            state.displayValue = formatNumberDisplay(preview);
+            state.isError = false;
+          } else {
+            state.displayValue = '0';
+            state.isError = false;
+          }
+        } catch (_) {
+          // Saat ekspresi belum lengkap (misal "(5+"), pertahankan tampilan angka terakhir
+        }
+      }
+
+      /**
+       * Menangani input angka (0-9) dan titik desimal (.)
+       */
+      function inputDigitOrDot(char) {
+        if (state.isError || state.justEvaluated) {
+          state.expression = '';
+          state.justEvaluated = false;
+          state.isError = false;
+        }
+
+        // Ambil segmen angka terakhir untuk validasi titik desimal ganda & nol di depan
+        const segments = state.expression.split(/[\+\-\×\÷\(\)]/);
+        const currentNumber = segments[segments.length - 1];
+
+        if (char === '.') {
+          if (currentNumber.includes('.')) return; // Cegah dua titik dalam satu angka
+          if (currentNumber === '') {
+            state.expression += '0.';
+          } else {
+            state.expression += '.';
+          }
+        } else {
+          if (currentNumber === '0') {
+            state.expression = state.expression.slice(0, -1) + char;
+          } else {
+            state.expression += char;
+          }
+        }
+
+        updateLivePreview();
+        renderDisplay();
+      }
+
+      /**
+       * Menangani input operator (+, -, ×, ÷)
+       */
+      function inputOperator(op) {
+        if (state.isError) {
+          state.expression = '';
+          state.isError = false;
+        }
+
+        if (state.justEvaluated) {
+          // Lanjutkan menghitung dari hasil sebelumnya
+          const rawLast = state.displayValue.replace(/\./g, '').replace(',', '.');
+          state.expression = rawLast;
+          state.justEvaluated = false;
+        }
+
+        if (state.expression === '') {
+          if (op === '-') {
+            state.expression = '-';
+            renderDisplay();
+          }
+          return;
+        }
+
+        // Ganti operator terakhir jika user menekan operator berurutan
+        if (/[\+\-\×\÷]$/.test(state.expression)) {
+          state.expression = state.expression.slice(0, -1) + op;
+        } else if (state.expression.endsWith('(') && op !== '-') {
+          return;
+        } else {
+          state.expression += op;
+        }
+
+        renderDisplay();
+      }
+
+      /**
+       * Menangani tombol tanda kurung pintar "( )"
+       */
+      function handleParenthesis() {
+        if (state.isError || state.justEvaluated) {
+          state.expression = '(';
+          state.justEvaluated = false;
+          state.isError = false;
+          renderDisplay();
+          return;
+        }
+
+        const openCount = (state.expression.match(/\(/g) || []).length;
+        const closeCount = (state.expression.match(/\)/g) || []).length;
+        const lastChar = state.expression.slice(-1);
+
+        if (openCount > closeCount && /[0-9\)%]/.test(lastChar)) {
+          state.expression += ')';
+        } else {
+          state.expression += '(';
+        }
+
+        updateLivePreview();
+        renderDisplay();
+      }
+
+      /**
+       * Operasi cepat utilitas: Kuadrat (x²), Akar (√), Persen (%), Ubah Tanda (±)
+       */
+      function handleUnaryOperation(action) {
+        if (state.isError) {
+          resetAll();
+          return;
+        }
+
+        // Ambil nilai numerik saat ini dari layar atau hasil evaluasi sementara
+        let currentVal;
+        try {
+          currentVal = evaluateMathExpression(state.expression);
+        } catch (_) {
+          currentVal = null;
+        }
+
+        if (currentVal === null) {
+          const parsedDisplay = parseFloat(state.displayValue.replace(/\./g, '').replace(',', '.'));
+          currentVal = Number.isNaN(parsedDisplay) ? 0 : parsedDisplay;
+        }
+
+        let newVal;
+        let labelExpr = '';
+
+        switch (action) {
+          case 'square':
+            newVal = currentVal * currentVal;
+            labelExpr = `(${formatNumberDisplay(currentVal)})²`;
+            break;
+          case 'sqrt':
+            if (currentVal < 0) {
+              state.isError = true;
+              state.displayValue = 'Akar Negatif Invalid';
+              renderDisplay();
+              return;
+            }
+            newVal = Math.sqrt(currentVal);
+            labelExpr = `√(${formatNumberDisplay(currentVal)})`;
+            break;
+          case 'percent':
+            newVal = currentVal / 100;
+            labelExpr = `${formatNumberDisplay(currentVal)}%`;
+            break;
+          case 'toggle-sign':
+            newVal = currentVal * -1;
+            state.expression = String(newVal);
+            state.displayValue = formatNumberDisplay(newVal);
+            state.justEvaluated = false;
+            renderDisplay();
+            return;
+          default:
+            return;
+        }
+
+        const rounded = Math.round((newVal + Number.EPSILON) * 1e10) / 1e10;
+        const formattedResult = formatNumberDisplay(rounded);
+
+        state.expression = String(rounded);
+        state.displayValue = formattedResult;
+        state.justEvaluated = true;
+        renderDisplay();
+
+        // Simpan operasi ilmiah instan ke riwayat
+        addHistoryItem(labelExpr, formattedResult, rounded);
+      }
+
+      /**
+       * Menghitung hasil akhir saat tombol '=' atau Enter ditekan
+       */
+      function calculateEquals() {
+        if (!state.expression || state.isError) return;
+
+        // Jangan simpan ulang jika baru saja dievaluasi tanpa perubahan
+        if (state.justEvaluated) return;
+
+        try {
+          const rawResult = evaluateMathExpression(state.expression);
+          if (rawResult === null) return;
+
+          const formattedResult = formatNumberDisplay(rawResult);
+          const cleanExpr = state.expression.replace(/[\+\-\×\÷\.]+$/, '');
+
+          // Tutup kurung yang masih terbuka untuk tampilan riwayat yang rapi
+          const openParens = (cleanExpr.match(/\(/g) || []).length;
+          const closeParens = (cleanExpr.match(/\)/g) || []).length;
+          const finalExpr = openParens > closeParens
+            ? cleanExpr + ')'.repeat(openParens - closeParens)
+            : cleanExpr;
+
+          state.expression = finalExpr;
+          state.displayValue = formattedResult;
+          state.justEvaluated = true;
+          state.isError = false;
+          renderDisplay();
+
+          addHistoryItem(finalExpr, formattedResult, rawResult);
+        } catch (err) {
+          state.isError = true;
+          state.displayValue = 'Tidak Bisa Dibagi 0';
+          state.justEvaluated = false;
+          renderDisplay();
+        }
+      }
+
+      /**
+       * Hapus semua (AC)
+       */
+      function resetAll() {
+        state.expression = '';
+        state.displayValue = '0';
+        state.justEvaluated = false;
+        state.isError = false;
+        renderDisplay();
+      }
+
+      /**
+       * Hapus entri angka terakhir (CE)
+       */
+      function clearEntry() {
+        if (state.isError || state.justEvaluated) {
+          resetAll();
+          return;
+        }
+        state.expression = state.expression.replace(/[0-9.]+$/, '');
+        updateLivePreview();
+        renderDisplay();
+      }
+
+      /**
+       * Hapus 1 karakter terakhir (Backspace)
+       */
+      function handleBackspace() {
+        if (state.isError || state.justEvaluated) {
+          resetAll();
+          return;
+        }
+        if (state.expression.length > 0) {
+          state.expression = state.expression.slice(0, -1);
+          updateLivePreview();
+          renderDisplay();
+        }
+      }
+
+      /**
+       * Menambahkan item baru ke riwayat dan menyimpannya ke localStorage
+       */
+      function addHistoryItem(expression, formattedResult, rawResult) {
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) +
+          ' • ' + now.toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
+
+        const newItem = {
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          expression,
+          result: formattedResult,
+          rawResult,
+          label: '',
+          timestamp: timeStr
+        };
+
+        state.history.unshift(newItem);
+        if (state.history.length > MAX_HISTORY_ITEMS) {
+          state.history.pop();
+        }
+
+        persistHistory();
+        renderHistory();
+      }
+
+      /**
+       * Memuat kembali hasil dari riwayat ke layar kalkulator
+       */
+      function loadHistoryResult(id) {
+        const item = state.history.find((h) => h.id === id);
+        if (!item) return;
+
+        state.expression = String(item.rawResult);
+        state.displayValue = item.result;
+        state.justEvaluated = false;
+        state.isError = false;
+        renderDisplay();
+        showToast(`Hasil (${item.result}) dimuat ke kalkulator`);
+      }
+
+      /**
+       * Menghapus satu item riwayat
+       */
+      function deleteHistoryItem(id) {
+        state.history = state.history.filter((item) => item.id !== id);
+        if (state.editingId === id) state.editingId = null;
+        persistHistory();
+        renderHistory();
+        showToast('Item riwayat dihapus');
+      }
+
+      /**
+       * Menyimpan label/catatan pada item riwayat
+       */
+      function saveItemLabel(id, newLabel) {
+        const item = state.history.find((h) => h.id === id);
+        if (item) {
+          item.label = newLabel.trim().slice(0, 32);
+          persistHistory();
+        }
+        state.editingId = null;
+        renderHistory();
+      }
+
+      /**
+       * Escape HTML untuk mencegah XSS pada input label pengguna
+       */
+      function escapeHTML(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      /**
+       * Merender daftar riwayat dari state.history
+       */
+      function renderHistory() {
+        const count = state.history.length;
+        dom.historyCountBadge.textContent = `${count} tersimpan`;
+        dom.btnClearAll.disabled = count === 0;
+
+        if (count === 0) {
+          dom.confirmClearBar.classList.remove('show');
+          dom.historyList.innerHTML = `
+            <div class="history-empty">
+              <div class="history-empty-icon" aria-hidden="true">🧾</div>
+              <p>Belum ada riwayat perhitungan</p>
+              <span>Tekan <strong>=</strong> pada kalkulator. Hasil akan otomatis tersimpan di browser meskipun halaman di-refresh.</span>
+            </div>
+          `;
+          return;
+        }
+
+        dom.historyList.innerHTML = state.history
+          .map((item) => {
+            const isEditing = state.editingId === item.id;
+            const hasLabel = Boolean(item.label);
+
+            const labelSection = isEditing
+              ? `
+                <div class="label-edit-row">
+                  <input
+                    type="text"
+                    class="label-input"
+                    data-label-input="${item.id}"
+                    value="${escapeHTML(item.label)}"
+                    placeholder="Contoh: Belanja, Anggaran, Cicilan..."
+                    maxlength="32"
+                  />
+                  <button type="button" class="label-save-btn" data-save-label="${item.id}">Simpan</button>
+                </div>
+              `
+              : `
+                <button
+                  type="button"
+                  class="history-label-badge ${hasLabel ? '' : 'is-empty'}"
+                  data-edit-label="${item.id}"
+                  title="Klik untuk menambah atau mengubah catatan"
+                >
+                  ${hasLabel ? `🏷️ ${escapeHTML(item.label)}` : '+ Tambah Catatan'}
+                </button>
+              `;
+
+            return `
+              <article class="history-item" data-id="${item.id}">
+                <div class="history-item-top">
+                  ${labelSection}
+                  <span class="history-time">${escapeHTML(item.timestamp)}</span>
+                </div>
+
+                <div class="history-calc-clickable" data-load-id="${item.id}" title="Klik untuk memakai hasil ini di kalkulator">
+                  <div class="history-expr">${escapeHTML(item.expression)} =</div>
+                  <div class="history-res">${escapeHTML(item.result)}</div>
+                </div>
+
+                <div class="history-actions">
+                  <span class="history-hint-load">Klik angka untuk lanjut hitung</span>
+                  <div class="history-btn-group">
+                    <button type="button" class="mini-btn" data-copy-val="${escapeHTML(item.result)}">Salin</button>
+                    <button type="button" class="mini-btn mini-btn-del" data-delete-id="${item.id}">Hapus</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        // Fokus otomatis jika sedang membuka input label
+        if (state.editingId) {
+          const activeInput = dom.historyList.querySelector(`[data-label-input="${state.editingId}"]`);
+          if (activeInput) {
+            activeInput.focus();
+            activeInput.setSelectionRange(activeInput.value.length, activeInput.value.length);
+          }
+        }
+      }
+
+      /**
+       * Event Listener Klik pada Tombol Kalkulator
+       */
+      dom.keypad.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (!btn) return;
+
+        const val = btn.dataset.value;
+        const action = btn.dataset.action;
+
+        if (val !== undefined) {
+          if (['+', '-', '×', '÷'].includes(val)) {
+            inputOperator(val);
+          } else {
+            inputDigitOrDot(val);
+          }
+          return;
+        }
+
+        if (action) {
+          switch (action) {
+            case 'ac':
+              resetAll();
+              break;
+            case 'ce':
+              clearEntry();
+              break;
+            case 'backspace':
+              handleBackspace();
+              break;
+            case 'paren':
+              handleParenthesis();
+              break;
+            case 'equals':
+              calculateEquals();
+              break;
+            case 'square':
+            case 'sqrt':
+            case 'percent':
+            case 'toggle-sign':
+              handleUnaryOperation(action);
+              break;
+          }
+        }
+      });
+
+      /**
+       * Salin hasil utama dari layar kalkulator
+       */
+      dom.btnCopyMain.addEventListener('click', () => {
+        if (state.isError) return;
+        copyTextToClipboard(state.displayValue, `Disalin: ${state.displayValue}`);
+      });
+
+      /**
+       * Event Delegation untuk Panel Riwayat (Load, Copy, Edit Label, Hapus)
+       */
+      dom.historyList.addEventListener('click', (e) => {
+        const editBtn = e.target.closest('[data-edit-label]');
+        if (editBtn) {
+          state.editingId = editBtn.dataset.editLabel;
+          renderHistory();
+          return;
+        }
+
+        const saveBtn = e.target.closest('[data-save-label]');
+        if (saveBtn) {
+          const id = saveBtn.dataset.saveLabel;
+          const input = dom.historyList.querySelector(`[data-label-input="${id}"]`);
+          saveItemLabel(id, input ? input.value : '');
+          return;
+        }
+
+        const copyBtn = e.target.closest('[data-copy-val]');
+        if (copyBtn) {
+          copyTextToClipboard(copyBtn.dataset.copyVal, `Disalin: ${copyBtn.dataset.copyVal}`);
+          return;
+        }
+
+        const deleteBtn = e.target.closest('[data-delete-id]');
+        if (deleteBtn) {
+          deleteHistoryItem(deleteBtn.dataset.deleteId);
+          return;
+        }
+
+        const loadArea = e.target.closest('[data-load-id]');
+        if (loadArea) {
+          loadHistoryResult(loadArea.dataset.loadId);
+        }
+      });
+
+      // Simpan label saat menekan Enter di dalam input catatan
+      dom.historyList.addEventListener('keydown', (e) => {
+        if (e.target.matches('[data-label-input]')) {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            saveItemLabel(e.target.dataset.labelInput, e.target.value);
+          } else if (e.key === 'Escape') {
+            state.editingId = null;
+            renderHistory();
+          }
+        }
+      });
+
+      /**
+       * Kontrol Hapus Semua Riwayat dengan konfirmasi inline
+       */
+      dom.btnClearAll.addEventListener('click', () => {
+        if (state.history.length > 0) {
+          dom.confirmClearBar.classList.add('show');
+        }
+      });
+
+      dom.btnConfirmNo.addEventListener('click', () => {
+        dom.confirmClearBar.classList.remove('show');
+      });
+
+      dom.btnConfirmYes.addEventListener('click', () => {
+        state.history = [];
+        state.editingId = null;
+        persistHistory();
+        renderHistory();
+        dom.confirmClearBar.classList.remove('show');
+        showToast('Seluruh riwayat berhasil dihapus');
+      });
+
+      /**
+       * Dukungan Keyboard Fisik Lengkap
+       */
+      document.addEventListener('keydown', (e) => {
+        // Jangan bajak input jika user sedang mengetik catatan label riwayat
+        if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') {
+          return;
+        }
+
+        const key = e.key;
+
+        if (/^[0-9]$/.test(key)) {
+          e.preventDefault();
+          inputDigitOrDot(key);
+        } else if (key === '.' || key === ',') {
+          e.preventDefault();
+          inputDigitOrDot('.');
+        } else if (key === '+') {
+          e.preventDefault();
+          inputOperator('+');
+        } else if (key === '-') {
+          e.preventDefault();
+          inputOperator('-');
+        } else if (key === '*') {
+          e.preventDefault();
+          inputOperator('×');
+        } else if (key === '/') {
+          e.preventDefault();
+          inputOperator('÷');
+        } else if (key === '%') {
+          e.preventDefault();
+          handleUnaryOperation('percent');
+        } else if (key === '(' || key === ')') {
+          e.preventDefault();
+          handleParenthesis();
+        } else if (key === 'Enter' || key === '=') {
+          e.preventDefault();
+          calculateEquals();
+        } else if (key === 'Backspace') {
+          e.preventDefault();
+          handleBackspace();
+        } else if (key === 'Escape' || key === 'Delete') {
+          e.preventDefault();
+          resetAll();
+        }
+      });
+
+      // Inisialisasi Aplikasi
+      initStorage();
+      renderDisplay();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
